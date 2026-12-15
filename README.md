@@ -5,12 +5,14 @@ Built as a learning project with **Vite + React + Tailwind CSS**.
 
 > **Status:** v0.1.0 (early prototype). Basic checklist only. See the [roadmap](#-roadmap).
 
-## ✨ Features (v0.1.0)
+## ✨ Features (v0.3.0)
 
-- ✅ Add, complete, and delete tasks
-- 🔗 Preloaded starter quests with links to learning sites (WaniKani, Anki, Bunpro, freeCodeCamp, Exercism, GitHub)
-- 💾 Saves automatically in your browser (`localStorage`), so tasks survive a refresh
-- 🧱 Storage code is isolated in one file (`storage.js`) so a real database can be swapped in later
+- ✅ Add, edit and delete quests with days, deadlines, categories and XP
+- 📅 Smart "Today" view sorted by time, with overdue highlighting
+- 🔗 Preloaded starter quests with links to learning sites
+- 🎮 XP, levels, daily streaks, perfect-day bonus and a gentle comeback bonus
+- 💾 Saves automatically in your browser (`localStorage`)
+- 🧱 Storage code isolated in `storage.js` so a real database can be swapped in later
 
 ## 🚀 Getting Started
 
