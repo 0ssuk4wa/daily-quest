@@ -1,16 +1,23 @@
 import { seedTasks } from "./seedTasks.js";
 
-const KEY = "dailyQuest:tasks:v1"
+const TASKS_KEY = "dailyQuest:tasks:v2";
+const LOG_KEY = "dailyQuest:log:v2";
 
-export function loadTasks() {
+function read(key, fallback) {
     try {
-        const raw = localStorage.getItem(KEY);
-        return raw ? JSON.parse(raw) : seedTasks; // CHANGED: nothing saved? use the seeds
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
     } catch {
-        return seedTasks; // CHANGED: broken save? fall back to the seeds
+        return fallback;
     }
 }
 
-export function saveTasks(tasks) {
-    localStorage.setItem(KEY, JSON.stringify(tasks));
+function write(key, value) {
+    localStorage.setItem(key, JSON.stringify(value));
 }
+
+export const loadTasks = () => read(TASKS_KEY, seedTasks);
+export const saveTasks = (tasks) => write(TASKS_KEY, tasks);
+
+export const loadLog = () => read(LOG_KEY, {});
+export const saveLog = (log) => write(LOG_KEY, log);
