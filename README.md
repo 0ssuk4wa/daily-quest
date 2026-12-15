@@ -29,14 +29,16 @@ Then open the local URL it prints (usually http://localhost:5173).
 
 ```
 src/
-├── main.jsx
-├── index.css
-├── App.jsx               # State, clock, today's tasks, actions
+├── main.jsx              # Entry point, renders <App />
+├── index.css             # Tailwind import
+├── App.jsx               # State, clock, today's quests, actions
 ├── config.js             # Categories (shared settings)
-├── dateUtils.js          # Date/time helpers
-├── storage.js            # All localStorage code
+├── dateUtils.js          # Date and time helpers
+├── game.js               # Game rules: XP, levels, streaks, bonuses
+├── storage.js            # All localStorage reading/writing
 ├── seedTasks.js          # Preloaded starter quests
 └── components/
+    ├── StatsBar.jsx      # Level, XP bar and streaks
     ├── TaskForm.jsx      # Add/edit quest form
     ├── TodayList.jsx     # Today's quests, overdue highlighting
     └── ManageList.jsx    # Edit/delete all quests
@@ -56,7 +58,7 @@ No other dependencies.
 
 - [x] **v0.1.0**: Basic checklist, preloaded tasks with links, persistence
 - [x] **Days, time windows, categories**, and a smart "today only" view with overdue highlighting
-- [ ] **Gamification**: XP, levels, streaks, perfect-day bonus, gentle comeback mechanic
+- [x] **Gamification**: XP, levels, streaks, perfect-day bonus, gentle comeback mechanic
 - [ ] **Dashboard layout** with graphs (streak strip, week-ahead bars, completion rate)
 - [ ] **Daily panel**: quote of the day, Japanese word of the day, English word of the day
 - [ ] **GitHub stats card** (repos, recent pushes, days since last commit)
