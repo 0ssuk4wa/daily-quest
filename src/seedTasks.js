@@ -1,3 +1,5 @@
+// Starter tasks. Days: 0 = Sunday ... 6 = Saturday.
+// No `done` field anymore: completion lives in the log.
 
 export const seedTasks = [
   {
@@ -5,10 +7,9 @@ export const seedTasks = [
     title: "WaniKani lessons & reviews",
     url: "https://www.wanikani.com",
     category: "japanese",
-    days: [0, 1, 2, 3, 4, 5, 6], // every day
+    days: [0, 1, 2, 3, 4, 5, 6],
     time: "08:00",
     xp: 20,
-    done: false,
   },
   {
     id: "seed-anki",
@@ -18,37 +19,33 @@ export const seedTasks = [
     days: [0, 1, 2, 3, 4, 5, 6],
     time: "19:00",
     xp: 15,
-    done: false,
   },
   {
     id: "seed-bunpro",
     title: "Bunpro grammar",
     url: "https://bunpro.jp",
     category: "japanese",
-    days: [1, 3, 5], // Mon / Wed / Fri
+    days: [1, 3, 5],
     time: "18:00",
     xp: 15,
-    done: false,
   },
   {
     id: "seed-fcc",
     title: "freeCodeCamp lesson",
     url: "https://www.freecodecamp.org",
     category: "coding",
-    days: [1, 2, 3, 4, 5], // weekdays
+    days: [1, 2, 3, 4, 5],
     time: "10:00",
     xp: 25,
-    done: false,
   },
   {
     id: "seed-exercism",
     title: "Exercism practice problem",
     url: "https://exercism.org",
     category: "coding",
-    days: [2, 4, 6], // Tue / Thu / Sat
+    days: [2, 4, 6],
     time: "17:00",
     xp: 25,
-    done: false,
   },
   {
     id: "seed-commit",
@@ -58,6 +55,5 @@ export const seedTasks = [
     days: [0, 1, 2, 3, 4, 5, 6],
     time: "21:00",
     xp: 20,
-    done: false,
   },
 ];
