@@ -71,7 +71,6 @@ No other dependencies.
 ## ⚠️ Known Limitations
 
 - Data is stored per browser, per computer. Clearing site data erases progress.
-- Task completion currently doesn't reset daily (fixed with the completion log in the next milestone).
 
 ## 📝 License
 
