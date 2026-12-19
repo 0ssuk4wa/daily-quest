@@ -1,7 +1,7 @@
-// Edits the settings object. There's no Save button: every change goes
-// straight up to App, which saves it automatically.
-export default function SettingsForm({ settings, onChange }) {
-  // Change one field, keep the rest
+// Edits the settings object. No Save button: every change goes straight
+// up to App, which saves it automatically.
+// `profile` = what we fetched from GitHub (or null), used for hints.
+export default function SettingsForm({ settings, onChange, profile }) {
   function update(field, value) {
     onChange({ ...settings, [field]: value });
   }
@@ -29,10 +29,15 @@ export default function SettingsForm({ settings, onChange }) {
         <input
           value={settings.name}
           onChange={(e) => update("name", e.target.value)}
-          disabled={off} // greyed out while the profile is hidden
+          disabled={off}
           className={inputClass}
-          placeholder="Leave empty to use your GitHub username"
+          placeholder={profile?.name ?? "Leave empty to use your GitHub name"}
         />
+        <span className="text-xs text-gray-500">
+          {profile?.name
+            ? `Empty = "${profile.name}" from GitHub.`
+            : "Empty = your GitHub name, or your username if you haven't set one."}
+        </span>
       </label>
 
       <label className="block">
@@ -45,8 +50,8 @@ export default function SettingsForm({ settings, onChange }) {
           placeholder="e.g. 0ssuk4wa"
         />
         <span className="text-xs text-gray-500">
-          Only used to load your public profile picture from github.com. Leave it
-          empty for no picture. Saved in this browser only.
+          Used to load your public profile picture and name from github.com. Leave
+          it empty for no picture. Nothing is requested while the profile is off.
         </span>
       </label>
     </div>

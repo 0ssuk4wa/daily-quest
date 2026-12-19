@@ -18,6 +18,7 @@ import {
   COMEBACK_BONUS,
 } from "./game";
 import { QUOTES, JAPANESE_WORDS, ENGLISH_WORDS, pickDaily } from "./dailyContent";
+import { useGithubProfile } from "./useGithubProfile"; // NEW
 import NavBar from "./components/NavBar";
 import TaskForm from "./components/TaskForm";
 import ManageList from "./components/ManageList";
@@ -75,7 +76,8 @@ export default function App() {
   const xp = totalXp(log);
   const info = levelInfo(xp);
   const streaks = getStreaks(log, today);
-
+  // NEW: your GitHub profile. An empty username means "don't ask GitHub at all".
+  const profile = useGithubProfile(settings.showProfile ? settings.githubUsername : "");
   const quote = pickDaily(QUOTES, now);
   const jp = pickDaily(JAPANESE_WORDS, now);
   const en = pickDaily(ENGLISH_WORDS, now);
@@ -143,7 +145,7 @@ export default function App() {
   return (
     <div className="min-h-screen bg-yellow-50">
       {/* Always visible: it's outside the view switch AND sticky */}
-      <NavBar quote={quote} jp={jp} en={en} dateLabel={dateLabel} settings={settings} />
+      <NavBar quote={quote} jp={jp} en={en} dateLabel={dateLabel} settings={settings} profile={profile} />
 
       <div className="mx-auto max-w-5xl p-6">
         {editing ? (
@@ -199,7 +201,7 @@ export default function App() {
 
             {view === "settings" && (
               <div className="max-w-md">
-                <SettingsForm settings={settings} onChange={setSettings} />
+                <SettingsForm settings={settings} onChange={setSettings} profile={profile} />
               </div>
             )}
           </>

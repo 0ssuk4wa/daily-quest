@@ -33,16 +33,15 @@ function Chip({ label, children }) {
   );
 }
 
-export default function NavBar({ quote, jp, en, dateLabel, settings }) {
+export default function NavBar({ quote, jp, en, dateLabel, settings, profile }) {
   // Only matters on phones: is the daily row expanded?
   const [open, setOpen] = useState(false);
 
   const username = settings.githubUsername.trim();
-  const displayName = settings.name.trim() || username || "Adventurer";
+  // Name priority: what you typed > your GitHub name > your username > fallback
+  const displayName = settings.name.trim() || profile?.name || username || "Adventurer";
 
   return (
-    // sticky + top-0 = stays pinned to the top while the page scrolls under it.
-    // z-10 keeps it above the content.
     <header className="sticky top-0 z-10 border-b-2 border-black bg-white">
       <div className="mx-auto max-w-5xl px-6 py-3">
         {/* ----- top row: title, profile, phone toggle ----- */}
@@ -56,8 +55,6 @@ export default function NavBar({ quote, jp, en, dateLabel, settings }) {
             {settings.showProfile && (
               <div className="flex items-center gap-2">
                 <span className="hidden font-bold sm:inline">{displayName}</span>
-                {/* key={username} gives a fresh Avatar (with a fresh "broken" state)
-                    whenever the username changes */}
                 <Avatar key={username} username={username} name={displayName} />
               </div>
             )}
@@ -72,14 +69,12 @@ export default function NavBar({ quote, jp, en, dateLabel, settings }) {
           </div>
         </div>
 
-        {/* ----- daily row -----
-            Phone: hidden until you tap "Daily".
-            Desktop (lg): always a 3-column grid. `lg:grid` beats `hidden` at that width. */}
+        {/* ----- daily row ----- */}
         <div className={`mt-3 gap-2 lg:grid-cols-3 ${open ? "grid" : "hidden"} lg:grid`}>
           <Chip label="💬 Quote of the day">
             <p
               className="text-sm italic lg:line-clamp-2"
-              title={`${quote.text} — ${quote.author}`} // full text on hover
+              title={`${quote.text} — ${quote.author}`}
             >
               “{quote.text}”{" "}
               <span className="not-italic text-gray-600">— {quote.author}</span>
@@ -88,7 +83,6 @@ export default function NavBar({ quote, jp, en, dateLabel, settings }) {
 
           <Chip label="🇯🇵 Japanese word">
             <p className="flex flex-wrap items-baseline gap-x-2">
-              {/* Big text: the kanji if there is one, otherwise the kana itself */}
               <span className="text-2xl font-bold">{jp.kanji ?? jp.kana}</span>
               {jp.kanji && <span>{jp.kana}</span>}
               <span className="text-xs text-gray-500">{jp.romaji}</span>

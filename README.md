@@ -3,10 +3,20 @@
 A personal, gamified daily checklist dashboard that runs locally in your browser.
 Built as a learning project with **Vite + React + Tailwind CSS**.
 
-## ✨ Features (v0.4.0)
+> **Status:** v0.5.0 (early prototype). See the [roadmap](#️-roadmap).
 
-- 📊 Dashboard with cards: today's quests, level, streak strip, week-ahead chart, XP per day, and 7-day completion rate
+## ✨ Features
+
+- ✅ Add, edit and delete quests with days, deadlines, categories, XP and optional links
+- 📅 Smart "Today" view: only today's quests, sorted by time, with overdue highlighting
+- 🔗 Preloaded starter quests linking to learning sites (WaniKani, Anki, Bunpro, freeCodeCamp, Exercism, GitHub)
+- 🎮 XP, levels, daily streaks, a perfect-day bonus and a gentle comeback bonus
+- 📊 Dashboard cards: today's progress, level, streak strip, week-ahead chart, XP per day and 7-day completion rate
 - 📉 Charts drawn with plain HTML (no chart library)
+- 🧭 Always-visible navbar with a quote, a Japanese word and an English word of the day
+- 👤 Optional profile in the navbar (name and picture from GitHub), with a switch to turn it off
+- ⚙️ Settings that save automatically
+- 💾 Saves in your browser (`localStorage`), with storage code isolated in `storage.js` so a real database can be swapped in later
 
 ## 🚀 Getting Started
 
@@ -21,6 +31,22 @@ npm run dev
 
 Then open the local URL it prints (usually http://localhost:5173).
 
+## 🎮 How the game works
+
+| Rule | Details |
+|---|---|
+| **XP** | Each finished quest earns its XP. The XP is saved at the moment you finish, so editing or deleting a quest later never changes your history. |
+| **Levels** | Level 2 at 100 XP, level 3 at 300, level 4 at 600, and so on. Seven level titles. |
+| **Streak** | A day counts when you finish at least one quest. One missed day is forgiven. |
+| **Perfect day** | +25 XP for finishing every quest scheduled that day. |
+| **Comeback** | After a longer break, your first quest back earns +15 XP. No guilt, just vibes. |
+
+All the numbers live at the top of `src/game.js`, so they're easy to tweak.
+
+## 🔒 Privacy and network
+
+Everything is stored in your browser only. The one network request the app makes is to GitHub's public API (`api.github.com`), to load your name and picture. It uses no token, caches the answer for 6 hours, and sends nothing at all while the profile is switched off in Settings.
+
 ## 📁 Project Structure
 
 ```
@@ -32,9 +58,12 @@ src/
 ├── dateUtils.js          # Date and time helpers
 ├── game.js               # Game rules: XP, levels, streaks, bonuses
 ├── stats.js              # Turns tasks + log into chart-ready data
+├── dailyContent.js       # Quotes, Japanese words, English words
+├── useGithubProfile.js   # Fetches and caches your GitHub profile
 ├── storage.js            # All localStorage reading/writing
 ├── seedTasks.js          # Preloaded starter quests
 └── components/
+    ├── NavBar.jsx        # Sticky top bar: daily content + profile
     ├── Dashboard.jsx     # Card grid layout for the Today view
     ├── Card.jsx          # Reusable card box
     ├── BarChart.jsx      # Bar chart drawn with plain divs
@@ -42,7 +71,8 @@ src/
     ├── StatsBar.jsx      # Level and XP progress bar
     ├── TodayList.jsx     # Today's quests, overdue highlighting
     ├── TaskForm.jsx      # Add/edit quest form
-    └── ManageList.jsx    # Edit/delete all quests
+    ├── ManageList.jsx    # Edit/delete all quests
+    └── SettingsForm.jsx  # Profile settings (autosaved)
 ```
 
 ## 🧰 Tech Stack
@@ -55,21 +85,32 @@ src/
 
 No other dependencies.
 
+## 🛠️ Customizing
+
+- **Quests:** use the Manage tab, or edit the starters in `src/seedTasks.js`.
+- **Categories:** add a line in `src/config.js`.
+- **Quotes and words:** add entries to the lists in `src/dailyContent.js`. Each list repeats after 30 days.
+- **Testing dates:** set `DEBUG_DAY_OFFSET` in `src/App.jsx` to preview future days. Keep it `0` for normal use.
+
 ## 🗺️ Roadmap
 
-- [x] **v0.1.0**: Basic checklist, preloaded tasks with links, persistence
+- [x] **Basic checklist** with preloaded quests and links
 - [x] **Days, time windows, categories**, and a smart "today only" view with overdue highlighting
 - [x] **Gamification**: XP, levels, streaks, perfect-day bonus, gentle comeback mechanic
 - [x] **Dashboard layout** with graphs (streak strip, week-ahead bars, completion rate)
-- [ ] **Daily panel**: quote of the day, Japanese word of the day, English word of the day
-- [ ] **GitHub stats card** (repos, recent pushes, days since last commit)
-- [ ] **Browser notifications** for approaching or missed tasks
-- [ ] **Cartoon polish**: hand-drawn font, wobbly borders, tilted cards, doodle icons
-- [ ] Export / import backup
+- [x] **Daily navbar**: quote, Japanese word and English word of the day, optional profile
+- [ ] **GitHub stats card** (repos, followers, recent pushes, days since last commit)
+- [ ] **Browser notifications** for approaching or missed quests
+- [ ] **Cartoon polish**: hand-drawn font, wobbly borders, tilted cards, doodle icons, confetti and sounds
+- [ ] **Export / import backup**
 
 ## ⚠️ Known Limitations
 
 - Data is stored per browser, per computer. Clearing site data erases progress.
+- Completion rates for past days use your current quest list, so editing quests can shift old percentages slightly.
+- The daily quotes and words are a hand-written starter set of 30 each. Double-check any Japanese words against a dictionary such as [jisho.org](https://jisho.org).
+- GitHub's public API allows 60 requests per hour per IP. The app caches results to stay well under that.
+- Notifications (when added) will only work while the app is open in a browser tab.
 
 ## 📝 License
 
