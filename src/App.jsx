@@ -1,5 +1,12 @@
 import { useState, useEffect } from "react";
-import { loadTasks, saveTasks, loadLog, saveLog } from "./storage";
+import {
+  loadTasks,
+  saveTasks,
+  loadLog,
+  saveLog,
+  loadSettings,
+  saveSettings,
+} from "./storage";
 import { todayKey, minutesNow } from "./dateUtils";
 import {
   totalXp,
@@ -10,9 +17,12 @@ import {
   PERFECT_BONUS,
   COMEBACK_BONUS,
 } from "./game";
+import { QUOTES, JAPANESE_WORDS, ENGLISH_WORDS, pickDaily } from "./dailyContent";
+import NavBar from "./components/NavBar";
 import TaskForm from "./components/TaskForm";
 import ManageList from "./components/ManageList";
 import Dashboard from "./components/Dashboard";
+import SettingsForm from "./components/SettingsForm";
 
 // TESTING TOOL: pretend it's N days from now. Keep it 0 for real use!
 const DEBUG_DAY_OFFSET = 0;
@@ -21,8 +31,9 @@ export default function App() {
   // ---------- STATE ----------
   const [tasks, setTasks] = useState(() => loadTasks());
   const [log, setLog] = useState(() => loadLog());
+  const [settings, setSettings] = useState(() => loadSettings());
   const [realNow, setRealNow] = useState(new Date());
-  const [view, setView] = useState("today");
+  const [view, setView] = useState("today"); // "today", "manage" or "settings"
   const [editing, setEditing] = useState(null);
   const [toast, setToast] = useState(null);
 
@@ -36,6 +47,10 @@ export default function App() {
   useEffect(() => {
     saveLog(log);
   }, [log]);
+
+  useEffect(() => {
+    saveSettings(settings);
+  }, [settings]);
 
   useEffect(() => {
     const timer = setInterval(() => setRealNow(new Date()), 30000);
@@ -60,6 +75,10 @@ export default function App() {
   const xp = totalXp(log);
   const info = levelInfo(xp);
   const streaks = getStreaks(log, today);
+
+  const quote = pickDaily(QUOTES, now);
+  const jp = pickDaily(JAPANESE_WORDS, now);
+  const en = pickDaily(ENGLISH_WORDS, now);
 
   const dateLabel = now.toLocaleDateString(undefined, {
     weekday: "long",
@@ -122,12 +141,11 @@ export default function App() {
 
   // ---------- WHAT GETS DRAWN ----------
   return (
-    <div className="min-h-screen bg-yellow-50 p-6">
-      {/* Wider container now: the dashboard needs room for its grid */}
-      <div className="mx-auto max-w-5xl">
-        <h1 className="text-3xl font-bold">Daily Quest</h1>
-        <p className="mb-4 text-gray-600">{dateLabel}</p>
+    <div className="min-h-screen bg-yellow-50">
+      {/* Always visible: it's outside the view switch AND sticky */}
+      <NavBar quote={quote} jp={jp} en={en} dateLabel={dateLabel} settings={settings} />
 
+      <div className="mx-auto max-w-5xl p-6">
         {editing ? (
           <div className="max-w-md">
             <TaskForm
@@ -146,9 +164,12 @@ export default function App() {
               <button onClick={() => setView("manage")} className={tabClass("manage")}>
                 Manage
               </button>
+              <button onClick={() => setView("settings")} className={tabClass("settings")}>
+                Settings
+              </button>
             </div>
 
-            {view === "today" ? (
+            {view === "today" && (
               <Dashboard
                 tasks={tasks}
                 log={log}
@@ -162,7 +183,9 @@ export default function App() {
                 streaks={streaks}
                 onToggle={toggleTask}
               />
-            ) : (
+            )}
+
+            {view === "manage" && (
               <div className="max-w-md">
                 <button
                   onClick={() => setEditing("new")}
@@ -171,6 +194,12 @@ export default function App() {
                   + New quest
                 </button>
                 <ManageList tasks={tasks} onEdit={setEditing} onDelete={deleteTask} />
+              </div>
+            )}
+
+            {view === "settings" && (
+              <div className="max-w-md">
+                <SettingsForm settings={settings} onChange={setSettings} />
               </div>
             )}
           </>
