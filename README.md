@@ -3,7 +3,7 @@
 A personal, gamified daily checklist dashboard that runs locally in your browser.
 Built as a learning project with **Vite + React + Tailwind CSS**.
 
-> **Status:** v0.5.0 (early prototype). See the [roadmap](#️-roadmap).
+> **Status:** v0.6.0 (early prototype). See the [roadmap](#️-roadmap).
 
 ## ✨ Features
 
@@ -15,6 +15,7 @@ Built as a learning project with **Vite + React + Tailwind CSS**.
 - 📉 Charts drawn with plain HTML (no chart library)
 - 🧭 Always-visible navbar with a quote, a Japanese word and an English word of the day
 - 👤 Optional profile in the navbar (name and picture from GitHub), with a switch to turn it off
+- 🐙 GitHub card: repos, followers, days since your last push and a 14-day push chart
 - ⚙️ Settings that save automatically
 - 💾 Saves in your browser (`localStorage`), with storage code isolated in `storage.js` so a real database can be swapped in later
 
@@ -45,7 +46,7 @@ All the numbers live at the top of `src/game.js`, so they're easy to tweak.
 
 ## 🔒 Privacy and network
 
-Everything is stored in your browser only. The one network request the app makes is to GitHub's public API (`api.github.com`), to load your name and picture. It uses no token, caches the answer for 6 hours, and sends nothing at all while the profile is switched off in Settings.
+Everything is stored in your browser only. The only network requests the app makes go to GitHub's public API (`api.github.com`), to load your profile (name, picture, repo and follower counts) and your recent public push activity. It uses no token, caches the profile for 6 hours and the activity for 30 minutes, and sends nothing at all while the profile is switched off in Settings or no username is set.
 
 ## 📁 Project Structure
 
@@ -60,6 +61,7 @@ src/
 ├── stats.js              # Turns tasks + log into chart-ready data
 ├── dailyContent.js       # Quotes, Japanese words, English words
 ├── useGithubProfile.js   # Fetches and caches your GitHub profile
+├── useGithubActivity.js  # Fetches and summarizes your recent pushes
 ├── storage.js            # All localStorage reading/writing
 ├── seedTasks.js          # Preloaded starter quests
 └── components/
@@ -69,6 +71,7 @@ src/
     ├── BarChart.jsx      # Bar chart drawn with plain divs
     ├── StreakStrip.jsx   # Streak numbers + 7-day strip
     ├── StatsBar.jsx      # Level and XP progress bar
+    ├── GithubCard.jsx    # Repos, followers, last push, 14-day chart
     ├── TodayList.jsx     # Today's quests, overdue highlighting
     ├── TaskForm.jsx      # Add/edit quest form
     ├── ManageList.jsx    # Edit/delete all quests
@@ -90,6 +93,8 @@ No other dependencies.
 - **Quests:** use the Manage tab, or edit the starters in `src/seedTasks.js`.
 - **Categories:** add a line in `src/config.js`.
 - **Quotes and words:** add entries to the lists in `src/dailyContent.js`. Each list repeats after 30 days.
+- **Game rules:** change the bonuses, grace days and level curve in `src/game.js`.
+- **Profile:** change your name, GitHub username or hide the profile in the Settings tab.
 - **Testing dates:** set `DEBUG_DAY_OFFSET` in `src/App.jsx` to preview future days. Keep it `0` for normal use.
 
 ## 🗺️ Roadmap
@@ -99,17 +104,19 @@ No other dependencies.
 - [x] **Gamification**: XP, levels, streaks, perfect-day bonus, gentle comeback mechanic
 - [x] **Dashboard layout** with graphs (streak strip, week-ahead bars, completion rate)
 - [x] **Daily navbar**: quote, Japanese word and English word of the day, optional profile
-- [ ] **GitHub stats card** (repos, followers, recent pushes, days since last commit)
+- [x] **GitHub stats card** (repos, followers, days since last push, 14-day push chart)
 - [ ] **Browser notifications** for approaching or missed quests
 - [ ] **Cartoon polish**: hand-drawn font, wobbly borders, tilted cards, doodle icons, confetti and sounds
 - [ ] **Export / import backup**
+- [ ] GitHub contribution heatmap (needs an access token)
 
 ## ⚠️ Known Limitations
 
 - Data is stored per browser, per computer. Clearing site data erases progress.
 - Completion rates for past days use your current quest list, so editing quests can shift old percentages slightly.
 - The daily quotes and words are a hand-written starter set of 30 each. Double-check any Japanese words against a dictionary such as [jisho.org](https://jisho.org).
-- GitHub's public API allows 60 requests per hour per IP. The app caches results to stay well under that.
+- The GitHub card counts **pushes**, not commits, and only sees **public** activity. It looks at your last 100 public events, and GitHub's activity feed can lag behind real time.
+- GitHub's public API allows 60 requests per hour per IP. The app caches results and rate-limits its refresh button to stay well under that.
 - Notifications (when added) will only work while the app is open in a browser tab.
 
 ## 📝 License

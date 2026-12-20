@@ -4,13 +4,14 @@ const TASKS_KEY = "dailyQuest:tasks:v2";
 const LOG_KEY = "dailyQuest:log:v3";
 const SETTINGS_KEY = "dailyQuest:settings:v1";
 const PROFILE_KEY = "dailyQuest:githubProfile:v1";
+const ACTIVITY_KEY = "dailyQuest:githubActivity:v1";
 
 // What settings look like before you change anything.
 // Set githubUsername to "" if you'd rather start with no picture.
 export const DEFAULT_SETTINGS = {
-  showProfile: true, // master switch for the profile in the navbar
+  showProfile: true, // master switch for the profile and GitHub features
   name: "", // empty = use the GitHub name, then the username
-  githubUsername: "0ssuk4wa", // used to load your public GitHub picture and name
+  githubUsername: "0ssuk4wa", // used to load your public GitHub data
 };
 
 function read(key, fallback) {
@@ -45,3 +46,11 @@ export function loadProfileCache(username) {
 }
 export const saveProfileCache = (username, data) =>
   write(PROFILE_KEY, { username, savedAt: Date.now(), data });
+
+// NEW: same idea for the summarized activity feed
+export function loadActivityCache(username) {
+  const entry = read(ACTIVITY_KEY, null);
+  return entry && entry.username === username ? entry : null;
+}
+export const saveActivityCache = (username, data) =>
+  write(ACTIVITY_KEY, { username, savedAt: Date.now(), data });
