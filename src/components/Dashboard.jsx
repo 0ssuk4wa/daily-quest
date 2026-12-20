@@ -3,6 +3,7 @@ import StatsBar from "./StatsBar";
 import StreakStrip from "./StreakStrip";
 import BarChart from "./BarChart";
 import TodayList from "./TodayList";
+import GithubCard from "./GithubCard";
 import { weekAhead, lastDays, completionRate } from "../stats";
 import { dayXp } from "../game";
 
@@ -18,6 +19,7 @@ export default function Dashboard({
   xp,
   info,
   streaks,
+  settings,
   onToggle,
 }) {
   // ---------- numbers for the cards ----------
@@ -89,6 +91,11 @@ export default function Dashboard({
           Previous period: <b>{prevRate === null ? "–" : `${prevRate}%`}</b>
         </p>
       </Card>
+
+      {/* NEW: full-width GitHub card at the very bottom */}
+      <div className="lg:col-span-3">
+        <GithubCard settings={settings} now={now} />
+      </div>
     </div>
   );
 }

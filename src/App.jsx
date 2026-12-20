@@ -183,6 +183,7 @@ export default function App() {
                 xp={xp}
                 info={info}
                 streaks={streaks}
+                settings={settings}
                 onToggle={toggleTask}
               />
             )}
