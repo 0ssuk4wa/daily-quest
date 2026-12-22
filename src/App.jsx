@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { useReminders } from "./useReminders"; // NEW
 import {
   loadTasks,
   saveTasks,
@@ -73,6 +74,8 @@ export default function App() {
     .filter((t) => t.days.includes(now.getDay()))
     .sort((a, b) => (a.time || "99:99").localeCompare(b.time || "99:99"));
 
+    useReminders({ todaysTasks, doneIds, now, settings }); // NEW
+    
   const xp = totalXp(log);
   const info = levelInfo(xp);
   const streaks = getStreaks(log, today);
