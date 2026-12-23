@@ -42,18 +42,23 @@ export default function Dashboard({
     : 0;
 
   // ---------- the layout ----------
+  // "doodle-grid" (see index.css) tilts the direct children of this grid.
   // Phone: one column. Wide screen (lg): 3 columns.
   return (
-    <div className="grid gap-4 lg:grid-cols-3">
+    <div className="doodle-grid grid gap-5 lg:grid-cols-3">
       {/* Big card: spans 2 of the 3 columns */}
-      <Card title="Today's quests" className="lg:col-span-2">
+      <Card title="⚔️ Today's quests" className="lg:col-span-2">
         <p className="mb-2 font-bold">
           {doneCount} / {todaysTasks.length} done · {dayXp(todayEntry)} XP today
           {todayEntry?.perfect && " · 🌟 Perfect day!"}
           {todayEntry?.comeback && " · 🤗 Comeback!"}
         </p>
+        {/* transition-[width] makes the bar slide instead of jump */}
         <div className="mb-3 h-3 overflow-hidden rounded border-2 border-black bg-gray-100">
-          <div className="h-full bg-green-400" style={{ width: `${percentDone}%` }} />
+          <div
+            className="h-full bg-green-400 transition-[width] duration-500"
+            style={{ width: `${percentDone}%` }}
+          />
         </div>
         <TodayList
           tasks={todaysTasks}
@@ -63,37 +68,37 @@ export default function Dashboard({
         />
       </Card>
 
-      {/* Right column: two stacked cards */}
-      <div className="space-y-4">
-        <Card title="Level">
+      {/* Right column: two stacked cards (they tilt together as one block) */}
+      <div className="space-y-5">
+        <Card title="⭐ Level" color="bg-pink-100">
           <StatsBar xp={xp} info={info} />
         </Card>
-        <Card title="Study streak">
+        <Card title="🔥 Study streak" color="bg-orange-100">
           <StreakStrip days={week} streaks={streaks} />
         </Card>
       </div>
 
       {/* Bottom row: three small cards */}
-      <Card title="Week ahead">
+      <Card title="📅 Week ahead" color="bg-sky-100">
         <BarChart data={ahead} color="bg-sky-300" highlightColor="bg-yellow-300" />
         <p className="mt-2 text-xs text-gray-500">Quests scheduled per day</p>
       </Card>
 
-      <Card title="XP per day">
+      <Card title="✨ XP per day" color="bg-purple-100">
         <BarChart data={xpPerDay} color="bg-pink-400" highlightColor="bg-yellow-300" />
         <p className="mt-2 text-xs text-gray-500">Past 7 days</p>
       </Card>
 
-      <Card title="Completion rate">
+      <Card title="🎯 Completion rate" color="bg-green-100">
         <p className="text-4xl font-bold">{rate === null ? "–" : `${rate}%`}</p>
         <p className="text-sm text-gray-600">Quests finished, past 7 days</p>
-        <p className="mt-3 border-t-2 border-dashed border-gray-300 pt-2 text-sm">
+        <p className="mt-3 border-t-2 border-dashed border-gray-400 pt-2 text-sm">
           Previous period: <b>{prevRate === null ? "–" : `${prevRate}%`}</b>
         </p>
       </Card>
 
-      {/* NEW: full-width GitHub card at the very bottom */}
-      <div className="lg:col-span-3">
+      {/* Full width, so we keep this one straight (no-tilt) */}
+      <div className="no-tilt lg:col-span-3">
         <GithubCard settings={settings} now={now} />
       </div>
     </div>

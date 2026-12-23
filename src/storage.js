@@ -16,6 +16,8 @@ export const DEFAULT_SETTINGS = {
   leadMinutes: 15, // "coming up" reminder this many minutes before a deadline
   quietStart: "22:00", // no reminders between these times...
   quietEnd: "08:00", // ...(same time in both boxes = quiet hours off)
+  sounds: true, // NEW: little sound effects
+  confetti: true, // NEW: confetti on big moments
 };
 
 function read(key, fallback) {
@@ -59,7 +61,7 @@ export function loadActivityCache(username) {
 export const saveActivityCache = (username, data) =>
   write(ACTIVITY_KEY, { username, savedAt: Date.now(), data });
 
-// NEW: which reminders were already sent today. { day: "2026-12-15", keys: ["soon:seed-anki"] }
+// Which reminders were already sent today. { day: "2026-12-15", keys: ["soon:seed-anki"] }
 // If the saved day isn't `day`, it's old news, so we start with an empty list.
 export function loadNotified(day) {
   const entry = read(NOTIFIED_KEY, null);
