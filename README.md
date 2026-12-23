@@ -1,9 +1,9 @@
 # 🗡️ Daily Quest
 
 A personal, gamified daily checklist dashboard that runs locally in your browser.
-Built as a learning project with **Vite + React + Tailwind CSS**.
+Built as a learning project with **Vite + React + Tailwind CSS**, styled like a doodled sketchbook.
 
-> **Status:** v0.7.0 (early prototype). See the [roadmap](#️-roadmap).
+> **Status:** v0.8.0 (early prototype). See the [roadmap](#️-roadmap).
 
 ## ✨ Features
 
@@ -17,6 +17,8 @@ Built as a learning project with **Vite + React + Tailwind CSS**.
 - 👤 Optional profile in the navbar (name and picture from GitHub), with a switch to turn it off
 - 🐙 GitHub card: repos, followers, days since your last push and a 14-day push chart
 - 🔔 Browser reminders: "coming up" and "overdue" nudges, quiet hours, and grouped notifications
+- 🎨 Sketchbook look: handwriting font, wobbly borders, tilted pastel cards, sticker shadows
+- 🎉 Sound effects (synthesized, no audio files) and confetti on big moments, both switchable
 - ⚙️ Settings that save automatically
 - 💾 Saves in your browser (`localStorage`), with storage code isolated in `storage.js` so a real database can be swapped in later
 
@@ -45,6 +47,10 @@ Then open the local URL it prints (usually http://localhost:5173).
 
 All the numbers live at the top of `src/game.js`, so they're easy to tweak.
 
+## 🎉 Sounds and confetti
+
+Every finished quest plays a short sound and shows a silly message. Level-ups, perfect days and comebacks each get their own jingle, plus a burst of confetti. Turn either off in **Settings → Fun**. If your computer is set to "reduce motion", confetti and tilting are disabled automatically.
+
 ## 🔔 How reminders work
 
 Turn them on in **Settings → Reminders**. The browser asks for permission once.
@@ -56,20 +62,21 @@ Turn them on in **Settings → Reminders**. The browser asks for permission once
 
 ## 🔒 Privacy and network
 
-Everything is stored in your browser only. The only network requests the app makes go to GitHub's public API (`api.github.com`), to load your profile (name, picture, repo and follower counts) and your recent public push activity. It uses no token, caches the profile for 6 hours and the activity for 30 minutes, and sends nothing at all while the profile is switched off in Settings or no username is set. Reminders are created locally by your browser and never leave your computer.
+Everything is stored in your browser only. The only network requests the app makes go to GitHub's public API (`api.github.com`), to load your profile (name, picture, repo and follower counts) and your recent public push activity. It uses no token, caches the profile for 6 hours and the activity for 30 minutes, and sends nothing at all while the profile is switched off in Settings or no username is set. The handwriting font is bundled with the app, so no font service is contacted. Reminders and sounds are created locally by your browser.
 
 ## 📁 Project Structure
 
 ```
 src/
-├── main.jsx              # Entry point, renders <App />
-├── index.css             # Tailwind import
+├── main.jsx              # Entry point, loads the font and renders <App />
+├── index.css             # Tailwind + the sketchbook styles (wobble, tilt, confetti)
 ├── App.jsx               # State, clock, actions, view switching
 ├── config.js             # Categories (shared settings)
 ├── dateUtils.js          # Date and time helpers
 ├── game.js               # Game rules: XP, levels, streaks, bonuses
 ├── stats.js              # Turns tasks + log into chart-ready data
 ├── dailyContent.js       # Quotes, Japanese words, English words
+├── fun.js                # Synthesized sounds and confetti pieces
 ├── notifications.js      # Reminder rules + showing notifications
 ├── useReminders.js       # Checks for due reminders once a minute
 ├── useGithubProfile.js   # Fetches and caches your GitHub profile
@@ -84,10 +91,12 @@ src/
     ├── StreakStrip.jsx   # Streak numbers + 7-day strip
     ├── StatsBar.jsx      # Level and XP progress bar
     ├── GithubCard.jsx    # Repos, followers, last push, 14-day chart
+    ├── Confetti.jsx      # One burst of falling confetti
     ├── TodayList.jsx     # Today's quests, overdue highlighting
     ├── TaskForm.jsx      # Add/edit quest form
     ├── ManageList.jsx    # Edit/delete all quests
-    └── SettingsForm.jsx  # Profile and reminder settings (autosaved)
+    ├── SettingsForm.jsx  # Profile and reminder settings (autosaved)
+    └── FunSettings.jsx   # Sound and confetti switches
 ```
 
 ## 🧰 Tech Stack
@@ -97,8 +106,7 @@ src/
 | [React](https://react.dev) | Builds the UI from reusable components |
 | [Vite](https://vite.dev) | Dev server and bundler |
 | [Tailwind CSS](https://tailwindcss.com) | Utility-class styling |
-
-No other dependencies.
+| [@fontsource/patrick-hand](https://fontsource.org/fonts/patrick-hand) | Handwriting font, bundled locally (works offline) |
 
 ## 🛠️ Customizing
 
@@ -106,7 +114,8 @@ No other dependencies.
 - **Categories:** add a line in `src/config.js`.
 - **Quotes and words:** add entries to the lists in `src/dailyContent.js`. Each list repeats after 30 days.
 - **Game rules:** change the bonuses, grace days and level curve in `src/game.js`.
-- **Profile and reminders:** change them in the Settings tab.
+- **Look and feel:** card colors are in `src/components/Dashboard.jsx`. Tilt, wobble and shadows are in `src/index.css`. Sounds and confetti colors are in `src/fun.js`.
+- **Profile, reminders and fun:** change them in the Settings tab.
 - **Testing dates:** set `DEBUG_DAY_OFFSET` in `src/App.jsx` to preview future days. Keep it `0` for normal use.
 
 ## 🗺️ Roadmap
@@ -118,8 +127,9 @@ No other dependencies.
 - [x] **Daily navbar**: quote, Japanese word and English word of the day, optional profile
 - [x] **GitHub stats card** (repos, followers, days since last push, 14-day push chart)
 - [x] **Browser notifications** for approaching or missed quests
-- [ ] **Cartoon polish**: hand-drawn font, wobbly borders, tilted cards, doodle icons, confetti and sounds
+- [x] **Cartoon polish**: handwriting font, wobbly borders, tilted cards, confetti and sounds
 - [ ] **Export / import backup**
+- [ ] Hand-drawn SVG doodle icons to replace emoji
 - [ ] GitHub contribution heatmap (needs an access token)
 
 ## ⚠️ Known Limitations
@@ -131,6 +141,8 @@ No other dependencies.
 - GitHub's public API allows 60 requests per hour per IP. The app caches results and rate-limits its refresh button to stay well under that.
 - Reminders only work while the app is open in a browser tab (it can be in the background). Browsers may delay timers in background tabs by a minute or so.
 - Most mobile browsers don't support these notifications, so treat reminders as a desktop feature. Your operating system's Do Not Disturb mode can also hide them.
+- Emoji look different on every operating system, and the handwriting font has no kanji, so Japanese text uses your system font.
+- Sounds only play after your first click on the page, because browsers block audio before that.
 
 ## 📝 License
 
