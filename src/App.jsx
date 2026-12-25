@@ -28,6 +28,7 @@ import Dashboard from "./components/Dashboard";
 import SettingsForm from "./components/SettingsForm";
 import FunSettings from "./components/FunSettings";
 import Confetti from "./components/Confetti";
+import BackupSettings from "./components/BackupSettings";
 
 // TESTING TOOL: pretend it's N days from now. Keep it 0 for real use!
 const DEBUG_DAY_OFFSET = 0;
@@ -169,6 +170,13 @@ export default function App() {
     setTasks(tasks.filter((t) => t.id !== id));
   }
 
+  // Restore a (checked and cleaned) backup. The auto-save effects write it to localStorage.
+  function restoreBackup({ tasks, log, settings }) {
+    setTasks(tasks);
+    setLog(log);
+    setSettings(settings);
+  }
+
   // "press" and "sketch-shadow-sm" live in index.css
   const tabClass = (name) =>
     `press sketch-shadow-sm rounded border-2 border-black px-3 py-1 font-bold ${
@@ -247,6 +255,13 @@ export default function App() {
                   settings={settings}
                   onChange={setSettings}
                   onTestConfetti={burstConfetti}
+                />
+                <BackupSettings
+                  tasks={tasks}
+                  log={log}
+                  settings={settings}
+                  now={now}
+                  onRestore={restoreBackup}
                 />
               </div>
             )}
