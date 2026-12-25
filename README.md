@@ -3,7 +3,7 @@
 A personal, gamified daily checklist dashboard that runs locally in your browser.
 Built as a learning project with **Vite + React + Tailwind CSS**, styled like a doodled sketchbook.
 
-> **Status:** v0.8.0 (early prototype). See the [roadmap](#️-roadmap).
+> **Status:** v0.9.0 (early prototype). See the [roadmap](#️-roadmap).
 
 ## ✨ Features
 
@@ -19,8 +19,9 @@ Built as a learning project with **Vite + React + Tailwind CSS**, styled like a 
 - 🔔 Browser reminders: "coming up" and "overdue" nudges, quiet hours, and grouped notifications
 - 🎨 Sketchbook look: handwriting font, wobbly borders, tilted pastel cards, sticker shadows
 - 🎉 Sound effects (synthesized, no audio files) and confetti on big moments, both switchable
+- 💾 Export and import backups as a JSON file, with validation and a preview before anything is replaced
 - ⚙️ Settings that save automatically
-- 💾 Saves in your browser (`localStorage`), with storage code isolated in `storage.js` so a real database can be swapped in later
+- 🧱 Saves in your browser (`localStorage`), with storage code isolated in `storage.js` so a real database can be swapped in later
 
 ## 🚀 Getting Started
 
@@ -47,6 +48,16 @@ Then open the local URL it prints (usually http://localhost:5173).
 
 All the numbers live at the top of `src/game.js`, so they're easy to tweak.
 
+## 💾 Backups
+
+Your data lives only in your browser, so back it up. In **Settings → Backup**:
+
+- **Export** downloads one JSON file with your quests, history and settings.
+- **Import** reads a backup file and shows a preview ("12 quests, 40 days, 1,350 XP") before changing anything. Confirming **replaces** everything currently in the browser.
+- Imported files are checked and cleaned first: invalid quests are skipped, only `http(s)` links are kept, and files that aren't Daily Quest backups are refused.
+- Reminders always come back **switched off** after an import, because notification permission belongs to each browser. Turn them on again in Settings.
+- The file contains your name and GitHub username, so don't post it publicly.
+
 ## 🎉 Sounds and confetti
 
 Every finished quest plays a short sound and shows a silly message. Level-ups, perfect days and comebacks each get their own jingle, plus a burst of confetti. Turn either off in **Settings → Fun**. If your computer is set to "reduce motion", confetti and tilting are disabled automatically.
@@ -62,7 +73,7 @@ Turn them on in **Settings → Reminders**. The browser asks for permission once
 
 ## 🔒 Privacy and network
 
-Everything is stored in your browser only. The only network requests the app makes go to GitHub's public API (`api.github.com`), to load your profile (name, picture, repo and follower counts) and your recent public push activity. It uses no token, caches the profile for 6 hours and the activity for 30 minutes, and sends nothing at all while the profile is switched off in Settings or no username is set. The handwriting font is bundled with the app, so no font service is contacted. Reminders and sounds are created locally by your browser.
+Everything is stored in your browser only. The only network requests the app makes go to GitHub's public API (`api.github.com`), to load your profile (name, picture, repo and follower counts) and your recent public push activity. It uses no token, caches the profile for 6 hours and the activity for 30 minutes, and sends nothing at all while the profile is switched off in Settings or no username is set. The handwriting font is bundled with the app, so no font service is contacted. Reminders, sounds and backups are created locally by your browser.
 
 ## 📁 Project Structure
 
@@ -81,6 +92,7 @@ src/
 ├── useReminders.js       # Checks for due reminders once a minute
 ├── useGithubProfile.js   # Fetches and caches your GitHub profile
 ├── useGithubActivity.js  # Fetches and summarizes your recent pushes
+├── backup.js             # Building, downloading and validating backup files
 ├── storage.js            # All localStorage reading/writing
 ├── seedTasks.js          # Preloaded starter quests
 └── components/
@@ -96,7 +108,8 @@ src/
     ├── TaskForm.jsx      # Add/edit quest form
     ├── ManageList.jsx    # Edit/delete all quests
     ├── SettingsForm.jsx  # Profile and reminder settings (autosaved)
-    └── FunSettings.jsx   # Sound and confetti switches
+    ├── FunSettings.jsx   # Sound and confetti switches
+    └── BackupSettings.jsx # Export / import backup, with preview
 ```
 
 ## 🧰 Tech Stack
@@ -115,7 +128,7 @@ src/
 - **Quotes and words:** add entries to the lists in `src/dailyContent.js`. Each list repeats after 30 days.
 - **Game rules:** change the bonuses, grace days and level curve in `src/game.js`.
 - **Look and feel:** card colors are in `src/components/Dashboard.jsx`. Tilt, wobble and shadows are in `src/index.css`. Sounds and confetti colors are in `src/fun.js`.
-- **Profile, reminders and fun:** change them in the Settings tab.
+- **Profile, reminders, fun and backups:** change them in the Settings tab.
 - **Testing dates:** set `DEBUG_DAY_OFFSET` in `src/App.jsx` to preview future days. Keep it `0` for normal use.
 
 ## 🗺️ Roadmap
@@ -128,13 +141,15 @@ src/
 - [x] **GitHub stats card** (repos, followers, days since last push, 14-day push chart)
 - [x] **Browser notifications** for approaching or missed quests
 - [x] **Cartoon polish**: handwriting font, wobbly borders, tilted cards, confetti and sounds
-- [ ] **Export / import backup**
+- [x] **Export / import backup**
 - [ ] Hand-drawn SVG doodle icons to replace emoji
 - [ ] GitHub contribution heatmap (needs an access token)
+- [ ] Merge-style import (combine two computers' histories)
 
 ## ⚠️ Known Limitations
 
-- Data is stored per browser, per computer. Clearing site data erases progress.
+- Data is stored per browser, per computer. Clearing site data erases progress, so export a backup now and then.
+- There is no automatic sync between computers. Importing a backup **replaces** everything, so the last import wins.
 - Completion rates for past days use your current quest list, so editing quests can shift old percentages slightly.
 - The daily quotes and words are a hand-written starter set of 30 each. Double-check any Japanese words against a dictionary such as [jisho.org](https://jisho.org).
 - The GitHub card counts **pushes**, not commits, and only sees **public** activity. It looks at your last 100 public events, and GitHub's activity feed can lag behind real time.

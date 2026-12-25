@@ -6,6 +6,7 @@ const SETTINGS_KEY = "dailyQuest:settings:v1";
 const PROFILE_KEY = "dailyQuest:githubProfile:v1";
 const ACTIVITY_KEY = "dailyQuest:githubActivity:v1";
 const NOTIFIED_KEY = "dailyQuest:notified:v1";
+const BACKUP_KEY = "dailyQuest:lastBackup:v1";
 
 // What settings look like before you change anything.
 export const DEFAULT_SETTINGS = {
@@ -16,8 +17,8 @@ export const DEFAULT_SETTINGS = {
   leadMinutes: 15, // "coming up" reminder this many minutes before a deadline
   quietStart: "22:00", // no reminders between these times...
   quietEnd: "08:00", // ...(same time in both boxes = quiet hours off)
-  sounds: true, // NEW: little sound effects
-  confetti: true, // NEW: confetti on big moments
+  sounds: true, // little sound effects
+  confetti: true, // confetti on big moments
 };
 
 function read(key, fallback) {
@@ -58,6 +59,7 @@ export function loadActivityCache(username) {
   const entry = read(ACTIVITY_KEY, null);
   return entry && entry.username === username ? entry : null;
 }
+
 export const saveActivityCache = (username, data) =>
   write(ACTIVITY_KEY, { username, savedAt: Date.now(), data });
 
@@ -68,3 +70,8 @@ export function loadNotified(day) {
   return entry && entry.day === day ? entry.keys : [];
 }
 export const saveNotified = (day, keys) => write(NOTIFIED_KEY, { day, keys });
+
+// NEW: when you last downloaded a backup (an ISO date text, or null).
+// Kept OUT of the settings on purpose, so restoring a backup can't overwrite it.
+export const loadLastBackup = () => read(BACKUP_KEY, null);
+export const saveLastBackup = (isoText) => write(BACKUP_KEY, isoText);
