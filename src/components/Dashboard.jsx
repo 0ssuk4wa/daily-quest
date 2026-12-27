@@ -47,7 +47,7 @@ export default function Dashboard({
   return (
     <div className="doodle-grid grid gap-5 lg:grid-cols-3">
       {/* Big card: spans 2 of the 3 columns */}
-      <Card title="⚔️ Today's quests" className="lg:col-span-2">
+      <Card title="Today's quests" icon="sword" className="lg:col-span-2">
         <p className="mb-2 font-bold">
           {doneCount} / {todaysTasks.length} done · {dayXp(todayEntry)} XP today
           {todayEntry?.perfect && " · 🌟 Perfect day!"}
@@ -70,26 +70,26 @@ export default function Dashboard({
 
       {/* Right column: two stacked cards (they tilt together as one block) */}
       <div className="space-y-5">
-        <Card title="⭐ Level" color="bg-pink-100">
+        <Card title="Level" icon="star" color="bg-pink-100">
           <StatsBar xp={xp} info={info} />
         </Card>
-        <Card title="🔥 Study streak" color="bg-orange-100">
+        <Card ttitle="Study streak" icon="flame" color="bg-orange-100">
           <StreakStrip days={week} streaks={streaks} />
         </Card>
       </div>
 
       {/* Bottom row: three small cards */}
-      <Card title="📅 Week ahead" color="bg-sky-100">
+      <Card ttitle="Week ahead" icon="calendar" color="bg-sky-100">
         <BarChart data={ahead} color="bg-sky-300" highlightColor="bg-yellow-300" />
         <p className="mt-2 text-xs text-gray-500">Quests scheduled per day</p>
       </Card>
 
-      <Card title="✨ XP per day" color="bg-purple-100">
+      <Card ttitle="XP per day" icon="sparkles" color="bg-purple-100">
         <BarChart data={xpPerDay} color="bg-pink-400" highlightColor="bg-yellow-300" />
         <p className="mt-2 text-xs text-gray-500">Past 7 days</p>
       </Card>
 
-      <Card title="🎯 Completion rate" color="bg-green-100">
+      <Card title="Completion rate" icon="target" color="bg-green-100">
         <p className="text-4xl font-bold">{rate === null ? "–" : `${rate}%`}</p>
         <p className="text-sm text-gray-600">Quests finished, past 7 days</p>
         <p className="mt-3 border-t-2 border-dashed border-gray-400 pt-2 text-sm">

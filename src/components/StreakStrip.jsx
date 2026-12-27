@@ -1,10 +1,13 @@
+import Icon from "./Icon";
 // Streak numbers + the 7 little day boxes (like WaniKani's "Study Streak" strip).
 // days = the output of lastDays(), oldest first.
 export default function StreakStrip({ days, streaks }) {
   return (
     <div>
       <div className="flex items-baseline gap-2">
-        <span className="text-3xl font-bold">🔥 {streaks.current}</span>
+        <span className="flex items-center gap-1 text-3xl font-bold">
+          <Icon name="flame" size="0.9em" className="text-orange-500" /> {streaks.current}
+        </span>
         <span className="text-sm text-gray-600">
           day streak · 🏆 best {streaks.best}
         </span>

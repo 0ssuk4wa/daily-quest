@@ -1,4 +1,5 @@
 import { useState } from "react";
+import Icon from "./Icon";
 
 // Round profile picture. If there's no username, or the image fails to load,
 // it shows a letter in a circle instead.
@@ -23,11 +24,13 @@ function Avatar({ username, name }) {
   );
 }
 
-// A small labelled box for one "of the day" item
-function Chip({ label, children }) {
+// A small labelled box for one "of the day" item. `icon` is a name from Icon.jsx.
+function Chip({ icon, label, children }) {
   return (
     <div className="min-w-0 rounded border-2 border-black bg-yellow-50 px-3 py-2">
-      <p className="text-[10px] font-bold uppercase tracking-wide text-gray-500">{label}</p>
+      <p className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wide text-gray-500">
+        <Icon name={icon} size="1.3em" /> {label}
+      </p>
       {children}
     </div>
   );
@@ -47,7 +50,9 @@ export default function NavBar({ quote, jp, en, dateLabel, settings, profile }) 
         {/* ----- top row: title, profile, phone toggle ----- */}
         <div className="flex items-center justify-between gap-3">
           <div>
-            <h1 className="text-xl font-bold leading-tight">🗡️ Daily Quest</h1>
+            <h1 className="flex items-center gap-1.5 text-xl font-bold leading-tight">
+              <Icon name="sword" size="1.2em" className="text-pink-500" /> Daily Quest
+            </h1>
             <p className="text-xs text-gray-600">{dateLabel}</p>
           </div>
 
@@ -71,7 +76,7 @@ export default function NavBar({ quote, jp, en, dateLabel, settings, profile }) 
 
         {/* ----- daily row ----- */}
         <div className={`mt-3 gap-2 lg:grid-cols-3 ${open ? "grid" : "hidden"} lg:grid`}>
-          <Chip label="💬 Quote of the day">
+          <Chip icon="speech" label="Quote of the day">
             <p
               className="text-sm italic lg:line-clamp-2"
               title={`${quote.text} — ${quote.author}`}
@@ -81,7 +86,7 @@ export default function NavBar({ quote, jp, en, dateLabel, settings, profile }) 
             </p>
           </Chip>
 
-          <Chip label="🇯🇵 Japanese word">
+          <Chip icon="torii" label="Japanese word">
             <p className="flex flex-wrap items-baseline gap-x-2">
               <span className="text-2xl font-bold">{jp.kanji ?? jp.kana}</span>
               {jp.kanji && <span>{jp.kana}</span>}
@@ -92,7 +97,7 @@ export default function NavBar({ quote, jp, en, dateLabel, settings, profile }) 
             </p>
           </Chip>
 
-          <Chip label="🔤 English word">
+          <Chip icon="book" label="English word">
             <p className="flex items-baseline gap-2">
               <span className="text-2xl font-bold">{en.word}</span>
               <span className="text-xs text-gray-500">{en.pos}</span>

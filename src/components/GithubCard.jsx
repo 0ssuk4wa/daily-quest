@@ -22,7 +22,7 @@ export default function GithubCard({ settings, now }) {
 
   if (!active) {
     return (
-      <Card title="GitHub">
+      <Card title="GitHub" icon="branch">
         <p className="text-gray-500">
           Turn on your profile and set a GitHub username in Settings to see your stats here.
         </p>

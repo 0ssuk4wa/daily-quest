@@ -1,10 +1,11 @@
 import { CATEGORIES } from "../config";
 import { timeToMinutes } from "../dateUtils";
+import Icon from "./Icon";
 
 export default function TodayList({ tasks, doneIds, nowMinutes, onToggle }) {
-    if (tasks.lenght === 0) {
-        return <p className="text-gray-500">Nothing scheduled today. Enjoy the day off! 🎉</p>;
-    }
+  if (tasks.length === 0) {
+    return <p className="text-gray-500">Nothing scheduled today. Enjoy the day off! 🎉</p>;
+  }
 
   return (
     <ul className="space-y-2">
@@ -44,11 +45,16 @@ export default function TodayList({ tasks, doneIds, nowMinutes, onToggle }) {
               </div>
               <div className="mt-1 flex flex-wrap items-center gap-2 text-xs">
                 <span className={`rounded px-1.5 py-0.5 ${cat.badge}`}>
-                  {cat.emoji} {cat.label}
+                  <Icon name={cat.icon} size="1em" /> {cat.label}
                 </span>
                 {task.time && (
-                  <span className={overdue ? "font-bold text-red-600" : "text-gray-500"}>
-                    ⏰ {task.time}
+                  <span
+                    className={`flex items-center gap-1 ${
+                      overdue ? "font-bold text-red-600" : "text-gray-500"
+                    }`}
+                  >
+                    <Icon name="clock" size="1em" />
+                    {task.time}
                     {overdue && " · overdue!"}
                   </span>
                 )}
