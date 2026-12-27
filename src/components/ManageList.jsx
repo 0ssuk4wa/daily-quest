@@ -1,5 +1,6 @@
 import { CATEGORIES } from "../config";
 import { DAY_NAMES } from "../dateUtils";
+import Icon from "./Icon";
 
 export default function ManageList({ tasks, onEdit, onDelete }) {
   if (tasks.length === 0) {
@@ -23,7 +24,8 @@ export default function ManageList({ tasks, onEdit, onDelete }) {
             <div className="flex-1">
               <div className="font-bold">{task.title}</div>
               <div className="text-xs text-gray-500">
-                {cat.emoji} {cat.label} · {daysLabel} · {task.time} · {task.xp} XP
+                <Icon name={cat.icon} size="1em" className={cat.tint} /> {cat.label} ·{" "}
+                {daysLabel} · {task.time} · {task.xp} XP
               </div>
             </div>
             <button onClick={() => onEdit(task)} className="font-bold text-sky-600">
