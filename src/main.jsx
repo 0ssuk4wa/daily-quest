@@ -10,3 +10,14 @@ createRoot(document.getElementById("root")).render(
     <App />
   </StrictMode>
 );
+
+// Register the service worker, but ONLY in the built app.
+// import.meta.env.PROD is true after `npm run build` and false during `npm run dev`.
+// (A service worker while you're coding would serve you stale files. Confusing!)
+if ("serviceWorker" in navigator && import.meta.env.PROD) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`).catch(() => {
+      // Registration failed: the app still works, just without offline support
+    });
+  });
+}

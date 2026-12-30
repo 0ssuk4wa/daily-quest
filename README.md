@@ -1,9 +1,9 @@
 # 🗡️ Daily Quest
 
-A personal, gamified daily checklist dashboard that runs locally in your browser.
+A personal, gamified daily checklist dashboard that runs locally in your browser, and installs as a small offline app.
 Built as a learning project with **Vite + React + Tailwind CSS**, styled like a doodled sketchbook.
 
-> **Status:** v0.10.0 (early prototype). See the [roadmap](#️-roadmap).
+> **Status:** v0.11.0 (early prototype). See the [roadmap](#️-roadmap).
 
 ## ✨ Features
 
@@ -21,6 +21,7 @@ Built as a learning project with **Vite + React + Tailwind CSS**, styled like a 
 - ✏️ Hand-drawn SVG doodle icons that take on the surrounding text color
 - 🎉 Sound effects (synthesized, no audio files) and confetti on big moments, both switchable
 - 💾 Export and import backups as a JSON file, with validation and a preview before anything is replaced
+- 📦 Installable and offline-capable (works with the server switched off once installed)
 - ⚙️ Settings that save automatically
 - 🧱 Saves in your browser (`localStorage`), with storage code isolated in `storage.js` so a real database can be swapped in later
 
@@ -35,7 +36,19 @@ npm install
 npm run dev
 ```
 
-Then open the local URL it prints (usually http://localhost:5173).
+Then open the local URL it prints (usually http://localhost:5173). This is the **development** version, for changing the code.
+
+## 📦 Run it like an app
+
+```bash
+npm run app
+```
+
+This builds the app and serves it at **http://localhost:4173**, then opens your browser. On Linux and macOS you can also run `./start.sh` (after `chmod +x start.sh`), and on Windows double-click `start.bat`.
+
+**Install it:** in a Chromium browser (Chrome, Chromium, Edge, Brave), click the install icon in the address bar, or find "Install Daily Quest" in the browser menu. The app then opens in its own window and keeps working even when the server is stopped. You only need `npm run app` again to pick up code changes.
+
+**Important: your data does not move between the two versions.** Browsers keep `localStorage` per *origin* (address and port), so `localhost:5173` (dev) and `localhost:4173` (app) are separate. Use **Settings → Backup** to export from one and import into the other. The app's port is fixed on purpose, so your data stays put.
 
 ## 🎮 How the game works
 
@@ -74,44 +87,50 @@ Turn them on in **Settings → Reminders**. The browser asks for permission once
 
 ## 🔒 Privacy and network
 
-Everything is stored in your browser only. The only network requests the app makes go to GitHub's public API (`api.github.com`), to load your profile (name, picture, repo and follower counts) and your recent public push activity. It uses no token, caches the profile for 6 hours and the activity for 30 minutes, and sends nothing at all while the profile is switched off in Settings or no username is set. The handwriting font and the icons are bundled with the app, so no font or icon service is contacted. Reminders, sounds and backups are created locally by your browser.
+Everything is stored in your browser only. The only network requests the app makes go to GitHub's public API (`api.github.com`), to load your profile (name, picture, repo and follower counts) and your recent public push activity. It uses no token, caches the profile for 6 hours and the activity for 30 minutes, and sends nothing at all while the profile is switched off in Settings or no username is set. The handwriting font and the icons are bundled with the app, so no font or icon service is contacted. The offline helper (service worker) only saves the app's own files and never touches requests to other sites. Reminders, sounds and backups are created locally by your browser.
 
 ## 📁 Project Structure
 
 ```
-src/
-├── main.jsx              # Entry point, loads the font and renders <App />
-├── index.css             # Tailwind + the sketchbook styles (wobble, tilt, confetti)
-├── App.jsx               # State, clock, actions, view switching
-├── config.js             # Categories (labels, icons, colors)
-├── dateUtils.js          # Date and time helpers
-├── game.js               # Game rules: XP, levels, streaks, bonuses
-├── stats.js              # Turns tasks + log into chart-ready data
-├── dailyContent.js       # Quotes, Japanese words, English words
-├── fun.js                # Synthesized sounds and confetti pieces
-├── notifications.js      # Reminder rules + showing notifications
-├── useReminders.js       # Checks for due reminders once a minute
-├── useGithubProfile.js   # Fetches and caches your GitHub profile
-├── useGithubActivity.js  # Fetches and summarizes your recent pushes
-├── backup.js             # Building, downloading and validating backup files
-├── storage.js            # All localStorage reading/writing
-├── seedTasks.js          # Preloaded starter quests
-└── components/
-    ├── Icon.jsx          # Hand-drawn SVG doodle icons
-    ├── NavBar.jsx        # Sticky top bar: daily content + profile
-    ├── Dashboard.jsx     # Card grid layout for the Today view
-    ├── Card.jsx          # Reusable card box
-    ├── BarChart.jsx      # Bar chart drawn with plain divs
-    ├── StreakStrip.jsx   # Streak numbers + 7-day strip
-    ├── StatsBar.jsx      # Level and XP progress bar
-    ├── GithubCard.jsx    # Repos, followers, last push, 14-day chart
-    ├── Confetti.jsx      # One burst of falling confetti
-    ├── TodayList.jsx     # Today's quests, overdue highlighting
-    ├── TaskForm.jsx      # Add/edit quest form
-    ├── ManageList.jsx    # Edit/delete all quests
-    ├── SettingsForm.jsx  # Profile and reminder settings (autosaved)
-    ├── FunSettings.jsx   # Sound and confetti switches
-    └── BackupSettings.jsx # Export / import backup, with preview
+├── index.html            # The single page the app loads into
+├── start.sh / start.bat  # One-step launchers for `npm run app`
+├── public/               # Copied into the build untouched
+│   ├── icon.svg          # App icon (a doodled sword)
+│   ├── manifest.webmanifest  # The app's "ID card" (name, colors, icon)
+│   └── sw.js             # Service worker: offline support
+└── src/
+    ├── main.jsx              # Entry point: font, <App />, service worker registration
+    ├── index.css             # Tailwind + the sketchbook styles (wobble, tilt, confetti)
+    ├── App.jsx               # State, clock, actions, view switching
+    ├── config.js             # Categories (labels, icons, colors)
+    ├── dateUtils.js          # Date and time helpers
+    ├── game.js               # Game rules: XP, levels, streaks, bonuses
+    ├── stats.js              # Turns tasks + log into chart-ready data
+    ├── dailyContent.js       # Quotes, Japanese words, English words
+    ├── fun.js                # Synthesized sounds and confetti pieces
+    ├── notifications.js      # Reminder rules + showing notifications
+    ├── useReminders.js       # Checks for due reminders once a minute
+    ├── useGithubProfile.js   # Fetches and caches your GitHub profile
+    ├── useGithubActivity.js  # Fetches and summarizes your recent pushes
+    ├── backup.js             # Building, downloading and validating backup files
+    ├── storage.js            # All localStorage reading/writing
+    ├── seedTasks.js          # Preloaded starter quests
+    └── components/
+        ├── Icon.jsx          # Hand-drawn SVG doodle icons
+        ├── NavBar.jsx        # Sticky top bar: daily content + profile
+        ├── Dashboard.jsx     # Card grid layout for the Today view
+        ├── Card.jsx          # Reusable card box
+        ├── BarChart.jsx      # Bar chart drawn with plain divs
+        ├── StreakStrip.jsx   # Streak numbers + 7-day strip
+        ├── StatsBar.jsx      # Level and XP progress bar
+        ├── GithubCard.jsx    # Repos, followers, last push, 14-day chart
+        ├── Confetti.jsx      # One burst of falling confetti
+        ├── TodayList.jsx     # Today's quests, overdue highlighting
+        ├── TaskForm.jsx      # Add/edit quest form
+        ├── ManageList.jsx    # Edit/delete all quests
+        ├── SettingsForm.jsx  # Profile and reminder settings (autosaved)
+        ├── FunSettings.jsx   # Sound and confetti switches
+        └── BackupSettings.jsx # Export / import backup, with preview
 ```
 
 ## 🧰 Tech Stack
@@ -119,9 +138,11 @@ src/
 | Tool | Why |
 |---|---|
 | [React](https://react.dev) | Builds the UI from reusable components |
-| [Vite](https://vite.dev) | Dev server and bundler |
+| [Vite](https://vite.dev) | Dev server, bundler and preview server |
 | [Tailwind CSS](https://tailwindcss.com) | Utility-class styling |
 | [@fontsource/patrick-hand](https://fontsource.org/fonts/patrick-hand) | Handwriting font, bundled locally (works offline) |
+
+The service worker and manifest are hand-written, so there's no PWA plugin.
 
 ## 🛠️ Customizing
 
@@ -131,8 +152,10 @@ src/
 - **Quotes and words:** add entries to the lists in `src/dailyContent.js`. Each list repeats after 30 days.
 - **Game rules:** change the bonuses, grace days and level curve in `src/game.js`.
 - **Look and feel:** card colors are in `src/components/Dashboard.jsx`. Tilt, wobble and shadows are in `src/index.css`. Sounds and confetti colors are in `src/fun.js`.
+- **App icon and colors:** `public/icon.svg` and `public/manifest.webmanifest`.
 - **Profile, reminders, fun and backups:** change them in the Settings tab.
 - **Testing dates:** set `DEBUG_DAY_OFFSET` in `src/App.jsx` to preview future days. Keep it `0` for normal use.
+- **Forcing a fresh offline copy:** change the `CACHE` name in `public/sw.js` (for example `v1` to `v2`).
 
 ## 🗺️ Roadmap
 
@@ -146,20 +169,23 @@ src/
 - [x] **Cartoon polish**: handwriting font, wobbly borders, tilted cards, confetti and sounds
 - [x] **Export / import backup**
 - [x] **Hand-drawn SVG doodle icons** to replace emoji
-- [ ] Packaging so it opens without running `npm run dev`
+- [x] **Packaging**: installable offline app and launcher scripts
+- [ ] In-app "Install" button
 - [ ] Merge-style import (combine two computers' histories)
 - [ ] GitHub contribution heatmap (needs an access token)
 
 ## ⚠️ Known Limitations
 
-- Data is stored per browser, per computer. Clearing site data erases progress, so export a backup now and then.
+- Data is stored per browser, per computer, and per address. The dev version (port 5173) and the app (port 4173) keep separate data, so move it with a backup. Clearing site data erases progress, so export a backup now and then.
 - There is no automatic sync between computers. Importing a backup **replaces** everything, so the last import wins.
+- The built app can't be opened by double-clicking `dist/index.html`, because browsers block ES modules on `file://` pages. Use `npm run app`.
+- Installing as an app works in Chromium browsers. Firefox on desktop doesn't install web apps. Phones can't reach `localhost` on your computer, so this is a desktop feature.
+- The installed app only picks up code changes after you rebuild with `npm run app`.
 - Completion rates for past days use your current quest list, so editing quests can shift old percentages slightly.
 - The daily quotes and words are a hand-written starter set of 30 each. Double-check any Japanese words against a dictionary such as [jisho.org](https://jisho.org).
 - The GitHub card counts **pushes**, not commits, and only sees **public** activity. It looks at your last 100 public events, and GitHub's activity feed can lag behind real time.
 - GitHub's public API allows 60 requests per hour per IP. The app caches results and rate-limits its refresh button to stay well under that.
-- Reminders only work while the app is open in a browser tab (it can be in the background). Browsers may delay timers in background tabs by a minute or so.
-- Most mobile browsers don't support these notifications, so treat reminders as a desktop feature. Your operating system's Do Not Disturb mode can also hide them.
+- Reminders only work while the app is open in a browser tab or installed window. Browsers may delay timers in background tabs by a minute or so, and your operating system's Do Not Disturb mode can hide notifications.
 - Icons are SVG, but pop-up messages, notifications and the category dropdown still use emoji, which look different on every operating system. The handwriting font has no kanji, so Japanese text uses your system font.
 - Sounds only play after your first click on the page, because browsers block audio before that.
 
